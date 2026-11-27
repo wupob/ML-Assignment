@@ -1,0 +1,30 @@
+\section{Introduction}
+\label{sec:intro}
+
+The goal of this assignment is to build a complete and configurable \emph{traditional} machine-learning pipeline for a
+tabular dataset -- exploratory data analysis (EDA), preprocessing, feature extraction and selection, model training and
+evaluation -- and to compare it with a \emph{deep-learning} pipeline~\cite{Assignment}.
+
+\medskip\noindent\textbf{Problem.} Given only information that is known \emph{before} a Formula~1 race starts (qualifying results,
+starting grid, recent results of the driver and the team, driver and team attributes), predict whether a driver will finish
+on the podium (positions 1--3). This is a binary classification problem with about 14\% positive examples.
+
+\medskip\noindent\textbf{Why this dataset.} (i) The data are spread over several tables, so the analysis table must be built carefully
+without leaking post-race information; (ii) the dataset contains genuine missing values (qualifying times) and categorical
+variables (teams, nationalities, countries), as the assignment requires; (iii) there is a strong and simple baseline -- ``the
+three drivers who start at the front'' -- against which every model must justify itself.
+
+\medskip\noindent\textbf{Contributions.}
+\begin{itemize}[itemsep=1pt]
+  \item a leakage-free analysis table (7{,}890 rows, seasons 2006--2024) with qualifying-gap, recent-form and pit-lane features;
+  \item one scikit-learn~\cite{sklearn} pipeline in which the imputer, the missing-value indicators, the scaler (including the
+        MinMax range), the PCA level, the model and its hyperparameters are all configurable; 162 preprocessing configurations,
+        a feature-group ablation and a hyperparameter search, all selected on a chronological validation split;
+  \item a deep-learning pipeline (multilayer perceptron) evaluated under exactly the same protocol;
+  \item a \emph{top-3-per-race} decision rule that uses the structure of the problem, and cluster-bootstrap confidence intervals
+        that test whether a model really beats the baseline.
+\end{itemize}
+
+\medskip\noindent\textbf{Deliverables.} The Colab notebook \texttt{notebooks/F1\_Podium\_Prediction.ipynb} runs the whole study with
+\emph{Runtime $\rightarrow$ Run all}; the reusable code is in \texttt{modules/}, the saved feature matrices in \texttt{features/},
+and all result tables and figures in \texttt{reports/}. The source code is published at \url{\repourl}.

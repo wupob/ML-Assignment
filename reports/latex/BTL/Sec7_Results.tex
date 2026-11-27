@@ -1,0 +1,60 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Validation set}
+On the validation set the top-3-per-race rule gives the best F1 for every traditional model (Random Forest 0.778, SVM 0.750,
+Logistic Regression 0.733; MLP 0.728), and all models are above the baseline (F1 0.719, ROC-AUC 0.940). These numbers are
+optimistic because every choice was made on this set.
+
+\subsection{Test set}
+\begin{table}[H]
+\centering\small
+\caption{Test set (2018--2024, 2{,}976 rows, 447 podium finishes), scored once. Differences are model minus baseline, with 95\%
+cluster-bootstrap intervals (1{,}000 resamples of races).}\label{tab:test}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llcccccc}
+\toprule
+Method & Rule & Precision & Recall & F1 & ROC-AUC & $\Delta$F1 [95\% CI] & $\Delta$AUC [95\% CI] \\
+\midrule
+\tabinput{tables/test.tex}
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{test_results.png}
+\caption{Test F1 with the top-3 rule (left) and ROC curves (right).}
+\end{figure}
+
+\begin{enumerate}[itemsep=2pt]
+\item \textbf{Ranking: the models are significantly better than the grid position.} The Random Forest reaches a ROC-AUC of 0.935
+  against 0.916 (+0.020, CI [+0.010, +0.029]); Logistic Regression and the MLP are also significantly better (+0.011 and +0.012),
+  the SVM is not.
+\item \textbf{Podium prediction: no model beats the baseline in F1.} With the top-3 rule the baseline reaches 0.683; the Random
+  Forest (0.673) and the MLP (0.669) are statistically indistinguishable from it, Logistic Regression is slightly worse (0.655) and
+  the SVM clearly worse (0.586). The tuned thresholds give about the same F1 with higher recall and lower precision.
+\item \textbf{Why both statements hold.} ROC-AUC measures the order of \emph{all} drivers, including the midfield, where team form
+  and qualifying gaps help; F1 depends only on who is placed in the top three, where the starting order is already the best
+  available information. The Random Forest misses 146 podiums, the baseline 142.
+\item \textbf{Validation-to-test drop.} Even the parameter-free baseline drops (F1 0.719 $\rightarrow$ 0.683): the share of podiums
+  taken by the first three on the grid falls from about 0.72 in 2015--2017 to 0.64--0.70 in most test seasons. The models drop more
+  because their settings were selected on the validation period; the SVM is the least robust.
+\item \textbf{Traditional versus deep learning.} The MLP is on a par with Logistic Regression and slightly below the Random Forest
+  (ROC-AUC 0.927 against 0.926 and 0.935). On a small tabular dataset with a dozen features the additional flexibility of a neural
+  network does not pay off, and the network is more sensitive to the random seed; the Random Forest is the best model overall.
+\end{enumerate}
+
+\subsection{Diagnostics}
+After recoding, only 1 of the 69 pit-lane starts in the test set is predicted to reach the podium (none did), whereas a model trained
+on the raw \texttt{grid = 0} predicted 14. A larger issue is unseen categories: 8 teams that do not exist in 2006--2014 cover 39\% of the
+test rows and are one-hot encoded as all zeros. Only 21 of their 1{,}154 rows are podiums; on these rows the models predict fewer
+podiums and obtain a lower F1 (0.21--0.31) than the baseline (0.37). On teams seen in training, the Random Forest is close to the
+baseline (F1 0.688 against 0.697). The permutation importance of the final Random Forest (Figure~\ref{fig:pi}) confirms that it relies
+mainly on grid and qualifying position, then on team and driver form and the qualifying gaps.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{permutation_importance.png}
+\caption{Permutation importance (drop in test ROC-AUC) of the final Random Forest.}\label{fig:pi}
+\end{figure}

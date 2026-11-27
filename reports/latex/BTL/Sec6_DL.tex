@@ -1,0 +1,34 @@
+\section{Deep-learning pipeline (MLP)}
+\label{sec:dl}
+
+The deep-learning pipeline replaces the hand-chosen model by a multilayer perceptron~\cite{Goodfellow} trained end-to-end by
+gradient descent (Adam, log-loss, ReLU activations, L2 penalty $\alpha$, early stopping on an internal 15\% split;
+\texttt{sklearn.neural\_network.MLPClassifier}). It uses the same final features, the same split and the same decision rules as the
+traditional models, with the usual preprocessing for neural networks (median imputation + indicators, standard scaling, one-hot).
+We searched 24 configurations: 4 architectures (32; 64; 128--64; 256--128--64 hidden units), $\alpha \in \{10^{-4}, 10^{-2},
+0.1\}$ and learning rate $\in\{10^{-3}, 10^{-2}\}$ (Table~\ref{tab:mlp}).
+
+\begin{table}[H]
+\centering\small
+\caption{MLP search (validation set): the five best and the two worst configurations.}\label{tab:mlp}
+\begin{tabular}{lccccc}
+\toprule
+Hidden layers & $\alpha$ & Learning rate & ROC-AUC & F1 (tuned thr.) & F1 (top-3) \\
+\midrule
+\tabinput{tables/mlp.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+All configurations reach a validation ROC-AUC between 0.946 and 0.955. The best ones use the strongest regularisation, and the
+largest network does not help: with about 3{,}700 training rows the risk is over-fitting rather than lack of capacity. The selected
+network has one hidden layer of 32 units ($\alpha=0.1$, learning rate 0.01). Over 5 random seeds it reaches a validation ROC-AUC of
+$0.951\pm0.004$ and a top-3 F1 of $0.716\pm0.015$, and early stopping ends training after 22--43 epochs (Figure~\ref{fig:mlp}).
+Since the seed-to-seed spread is larger than most differences between configurations, the final DL model is the average of the
+5 seeds (validation ROC-AUC 0.954). The 32-dimensional hidden representation is saved as \texttt{features/mlp\_hidden\_*.npy}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{mlp_learning_curves.png}
+\caption{MLP training loss and early-stopping accuracy for 5 seeds.}\label{fig:mlp}
+\end{figure}

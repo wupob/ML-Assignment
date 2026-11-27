@@ -1,0 +1,33 @@
+\section{Dataset}
+\label{sec:data}
+
+We use the Kaggle dataset \emph{Formula 1 World Championship (1950--2024)}~\cite{Kaggle} (version of January 2025), which is
+derived from the Ergast database~\cite{Ergast}. Seven of its tables are used (Table~\ref{tab:tables}); missing values are marked
+with \verb|\N| in the CSV files. To make the notebook reproducible, the seven files are stored in the GitHub repository
+(\texttt{data/raw/}); the notebook clones the repository and uses \texttt{kagglehub} only as a fallback.
+
+\begin{table}[H]
+\centering\small
+\caption{Tables used.}\label{tab:tables}
+\begin{tabular}{lrl}
+\toprule
+Table & Rows & Content used \\
+\midrule
+\texttt{results} & 26{,}759 & driver, team, starting grid, finishing order (label only) \\
+\texttt{races} & 1{,}125 & season, round, circuit, date \\
+\texttt{qualifying} & 10{,}494 & qualifying position and Q1/Q2/Q3 lap times (1994--2024) \\
+\texttt{drivers} & 861 & date of birth, nationality \\
+\texttt{constructors} & 212 & team name, nationality \\
+\texttt{circuits} & 77 & country, latitude, longitude, altitude \\
+\texttt{status} & 139 & finishing status (EDA only) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip\noindent\textbf{Label.} \texttt{podium} $= 1$ if \texttt{positionOrder} $\le 3$. \texttt{positionOrder} is used only to build the
+label; all post-race columns (\texttt{position}, \texttt{time}, \texttt{points}, \texttt{fastestLap}, \dots) are excluded.
+
+\medskip\noindent\textbf{Scope.} Qualifying results exist only from 1994, and the Q2/Q3 sessions only from 2005 (with a transitional format
+in 2005). Before 2006 the Q2/Q3 times are missing for 100\% of the entries because the sessions did not exist, and imputing them
+would fabricate data. We therefore keep the seasons 2006--2024, which use the stable knockout format: \textbf{7{,}890 entries
+from 375 races}, 99 drivers and 31 teams; 14.3\% are podium finishes, and every race has exactly three podium finishers.

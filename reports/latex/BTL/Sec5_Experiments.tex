@@ -1,0 +1,87 @@
+\section{Experiments with the traditional pipeline}
+\label{sec:experiments}
+
+\subsection{Preprocessing configurations}
+We evaluated all $3\times2\times3\times3\times3 = 162$ combinations of imputer (median, constant 10~s, KNN $k{=}5$), missing
+indicators (no/yes), scaler (Standard, MinMax(0,1), MinMax($-1$,1)), PCA (none, 90\%, 95\%) and model (Logistic Regression,
+RBF-SVM, Random Forest with 300 trees), with all candidate features. Table~\ref{tab:top} lists the best configurations and
+Table~\ref{tab:factors} the mean effect of each option.
+
+\begin{table}[H]
+\centering\small
+\caption{Best preprocessing configurations (validation set, sorted by ROC-AUC).}\label{tab:top}
+\begin{tabular}{lllllccc}
+\toprule
+Model & Imputer & Indicator & Scaler & PCA & ROC-AUC & F1 (tuned thr.) & F1 (top-3) \\
+\midrule
+\tabinput{tables/configs_top.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Mean validation performance of each option, averaged over all other settings (162 configurations).}\label{tab:factors}
+\begin{tabular}{llccc}
+\toprule
+Factor & Option & ROC-AUC & F1 (tuned thr.) & F1 (top-3) \\
+\midrule
+\tabinput{tables/factors.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip\noindent\textbf{Observations.} (i) The imputer and the missing indicators have almost no effect (differences $\le 0.001$ in ROC-AUC):
+the missing gaps belong to drivers eliminated early, whose low position is already in \texttt{quali\_pos}. (ii) The scaler matters
+only for the scale-sensitive models; MinMax gives a slightly higher ROC-AUC, standard scaling a slightly higher top-3 F1.
+(iii) \textbf{PCA consistently lowers performance} (ROC-AUC 0.948 $\rightarrow$ 0.939--0.940): the directions of largest variance
+are mostly combinations of one-hot columns and do not keep the non-linear information of the grid position. (iv) The ten best
+configurations lie within 0.001 ROC-AUC of each other, well inside the noise of a validation set with about 180 podium finishes.
+For each model we keep its best preprocessing: Logistic Regression -- median + indicators + MinMax(0,1); SVM -- constant +
+indicators + MinMax(0,1); Random Forest -- KNN + standard scaling; none uses PCA.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{factor_effects.png}
+\caption{Mean validation ROC-AUC and top-3 F1 per option.}
+\end{figure}
+
+\subsection{Feature-group ablation}
+\begin{table}[H]
+\centering\small
+\caption{Ablation of feature groups (validation set).}\label{tab:abl}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{ROC-AUC} & \multicolumn{3}{c}{F1 (top-3 per race)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Feature set & LogReg & SVM & RF & LogReg & SVM & RF \\
+\midrule
+\tabinput{tables/ablation.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Removing the race-level variables improves all three models (Table~\ref{tab:abl}), as predicted by the EDA, and also removes the
+features that must be extrapolated in the test period (season, altitude). Removing the categorical variables hurts the SVM most,
+removing the recent-form features hurts Logistic Regression and the Random Forest, and grid plus qualifying position alone already
+give a ROC-AUC of 0.920--0.943. The final feature set therefore contains 9 numeric and 3 categorical features: \texttt{grid},
+\texttt{quali\_pos}, \texttt{age}, the three gaps, the two form features, \texttt{pitlane}, \texttt{team}, \texttt{team\_nat} and
+\texttt{driver\_nat}.
+
+\subsection{Hyperparameter tuning}
+\begin{table}[H]
+\centering\small
+\caption{Hyperparameter search on the final feature set (validation set; selected setting in bold).}\label{tab:tune}
+\begin{tabular}{llccc}
+\toprule
+Model & Hyperparameters & ROC-AUC & F1 (tuned thr.) & F1 (top-3) \\
+\midrule
+\tabinput{tables/tuning.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+The selected settings are $C=1$ for Logistic Regression, an RBF kernel with $C=1$ for the SVM, and \texttt{max\_depth} $=12$,
+\texttt{min\_samples\_leaf} $=1$ for the Random Forest (Table~\ref{tab:tune}). Apart from the strongly regularised Logistic
+Regression ($C=0.01$), all settings lie within about 0.006 ROC-AUC of each other: the information in the features, not the model
+capacity, is the limiting factor.

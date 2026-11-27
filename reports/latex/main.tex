@@ -1,0 +1,216 @@
+\documentclass[a4paper]{article}
+\usepackage{vntex}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{lastpage}
+\usepackage{array}
+\usepackage{pdflscape}
+\usepackage{float} % [H] giữ hình/bảng đúng vị trí
+\hypersetup{
+  colorlinks=true,
+  linkcolor= blue,
+  citecolor= blue,
+  urlcolor= blue,
+}
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese,english]{babel} % Ưu tiên tiếng Anh cho báo cáo, tiếng Việt để hiển thị tên
+\usepackage{blindtext}
+\usepackage[english]{babel}
+\usepackage{comment}
+\usepackage{indentfirst}
+
+\usepackage{a4wide,amssymb,epsfig,latexsym,multicol,array,hhline,fancyhdr}
+\usepackage{booktabs}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage{enumerate}
+\usepackage{makecell}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{tabularx, caption}
+\usepackage{multirow}
+\usepackage[framemethod=tikz]{mdframed}
+\usepackage{multicol}
+\usepackage{rotating}
+\usepackage{graphics}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{epsfig}
+\usepackage{tikz}
+\usepackage{listings}
+\usetikzlibrary{arrows,snakes,backgrounds,positioning}
+\usepackage{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+%%% màu sắc
+\setlength{\columnseprule}{1pt}
+\def\columnseprulecolor{\color{black}}
+\definecolor{HCMUTBlue}{RGB}{0, 102, 204}
+
+\graphicspath{{figures/}{./}}
+\captionsetup{font=small,labelfont=bf}
+\emergencystretch=3em
+
+% ---------- thông tin cần điền (chữ đỏ = chưa điền) ----------
+\newcommand{\todo}[1]{\textcolor{red}{#1}}
+\newcommand{\coursecode}{CO3117}
+\newcommand{\repourl}{https://github.com/wupob/ML-Assignment}
+\newcommand{\colaburl}{https://colab.research.google.com/github/wupob/ML-Assignment/blob/main/notebooks/F1_Podium_Prediction.ipynb}
+
+% chèn bảng sinh tự động (tables/*.tex) bên trong tabular
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+
+\setlength{\headheight}{40pt}
+\pagestyle{fancy}
+\fancyhf{}
+
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+% ---------- Header trái (logo + dòng chữ) ----------
+\fancyhead[L]{%
+  \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+      \put(0,-8){\includegraphics[width=8mm,height=8mm]{hcmut.png}}
+    \end{picture}&
+    \begin{tabular}{l}
+      \textbf{\ttfamily Ho Chi Minh City University of Technology}\\
+      \textbf{\ttfamily Faculty of Computer Science and Engineering}
+    \end{tabular}
+  \end{tabular}
+}
+\fancyhead[R]{}
+
+% ---------- Footer ----------
+\fancyfoot[L]{\scriptsize\ttfamily
+  Machine Learning (\coursecode) Assignment, Semester 1, Academic Year 2026-2027
+}
+\fancyfoot[R]{\scriptsize\ttfamily
+  Page \thepage/\pageref{LastPage}
+}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+\textcolor{blue}{\Large Vietnam National University, Ho Chi Minh City }\\ [0.05cm]
+\textcolor{blue}{\Large University of Technology} \\[0.05cm]
+\textcolor{blue}{\Large Faculty of Computer Science and Engineering }
+\end{center}
+
+\vspace{1cm}
+
+\begin{figure}[h!]
+\begin{center}
+\includegraphics[width=4cm]{hcmut.png}
+\end{center}
+\end{figure}
+
+\vspace{1cm}
+
+\begin{center}
+\begingroup
+\arrayrulecolor{blue}
+\begin{tabular}{c}
+  \multicolumn{1}{l}{\textbf{\Large \textcolor{blue}{MACHINE LEARNING (\coursecode)}}}\\[0.6ex]
+  \hline
+  \\[-0.6ex]
+  \multicolumn{1}{l}{\textbf{\Large \textcolor{blue}{Course Assignment -- Task 1: Tabular Data}}}\\[0.4ex]
+  \textbf{\LARGE \textcolor{blue}{\LARGE Predicting Formula 1 Podium Finishes}}\\[0.2cm]
+  \textbf{\LARGE \textcolor{blue}{\LARGE from Pre-race Information}}\\[0.3cm]
+  \hline
+\end{tabular}
+\endgroup
+\end{center}
+
+\vspace{1cm}
+\begin{table}[h]
+\centering
+\begingroup
+\arrayrulecolor{HCMUTBlue}
+\color{blue}
+\begin{tabular}{rrl}
+& \textbf{Instructor:} & Trương Vĩnh Lân\\[0.1cm]
+& \textbf{Class:}      & CC02\\[0.1cm]
+& \textbf{Students:}   & Lê Minh Đức - 2452273 (team leader)\\
+&                      & Trịnh Minh Huy - 1952730 \\
+\end{tabular}
+\endgroup
+\end{table}
+
+\vspace{1 cm}
+\begin{center}
+\textcolor{blue}{{\footnotesize Ho Chi Minh City, November 2026}}
+\end{center}
+\end{titlepage}
+
+\thispagestyle{empty}
+
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Member contribution (before the table of contents).
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{center}
+  {\Large\bfseries Member Contribution}
+\end{center}
+\vspace{0.5cm}
+
+\begingroup
+\renewcommand{\arraystretch}{1.6}
+\setlength{\tabcolsep}{4pt}\noindent
+\begin{tabularx}{\linewidth}{|c|>{\raggedright\arraybackslash}p{2.7cm}|c|>{\raggedright\arraybackslash}X|c|c|}
+\hline
+\textbf{No.} & \textbf{Full name} & \textbf{Student ID} & \textbf{Tasks} & \makecell{\textbf{Share of}\\\textbf{tasks}} & \makecell{\textbf{Partici-}\\\textbf{pation}} \\
+\hline
+1 & Lê Minh Đức (team leader) & 2452273 & Choice of the dataset; joining the tables and building the pre-race features; configurable traditional pipeline; preprocessing, ablation and hyperparameter experiments (Sections 2, 4, 5); GitHub repository and Colab notebook; merging the final report & 50\,\% & 100\,\% \\ \hline
+2 & Trịnh Minh Huy & 1952730 & Exploratory data analysis and figures (Section 3); deep-learning (MLP) pipeline (Section 6); test-set evaluation, bootstrap comparison and diagnostics (Section 7); writing the discussion and conclusion (Section 8) & 50\,\% & 100\,\% \\ \hline
+\multicolumn{4}{|r|}{\textbf{Total}} & \textbf{100\,\%} & \\
+\hline
+\end{tabularx}
+\endgroup
+
+\vspace{0.4cm}
+\noindent\textit{Share of tasks} is each member's part of the total workload; \textit{participation} is the contribution
+percentage used to compute the individual grade (both members took full part in the assignment).
+
+\newpage
+\tableofcontents
+\newpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{BTL/Content}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newpage
+\addcontentsline{toc}{section}{References}
+\begin{thebibliography}{99}
+
+\bibitem{Kaggle}
+R.~Rao, ``Formula 1 World Championship (1950--2024),'' Kaggle dataset,
+\url{https://www.kaggle.com/datasets/rohanrao/formula-1-world-championship-1950-2020}, version of January 2025.
+
+\bibitem{Ergast}
+Ergast Developer API, historical Formula 1 data, \url{https://ergast.com/mrd/}.
+
+\bibitem{Assignment}
+Faculty of Computer Science and Engineering, HCMUT,
+\textit{Course Assignment: Machine Learning}, Semester I, academic year 2026--2027.
+
+\bibitem{sklearn}
+F.~Pedregosa et al., ``Scikit-learn: Machine Learning in Python,''
+\textit{Journal of Machine Learning Research}, vol.~12, pp.~2825--2830, 2011.
+
+\bibitem{Breiman}
+L.~Breiman, ``Random Forests,'' \textit{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+
+\bibitem{Efron}
+B.~Efron and R.~J.~Tibshirani, \textit{An Introduction to the Bootstrap}. Chapman \& Hall/CRC, 1993.
+
+\bibitem{Goodfellow}
+I.~Goodfellow, Y.~Bengio and A.~Courville, \textit{Deep Learning}. MIT Press, 2016.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,63 @@
+\section{Exploratory data analysis}
+\label{sec:eda}
+
+\subsection{Missing values}
+After the scope restriction, missing values remain only in the qualifying gaps (\texttt{q1\_gap} 1.0\%, \texttt{q2\_gap}
+27.2\%, \texttt{q3\_gap} 54.0\%). Figure~\ref{fig:missing} shows that they are \emph{structural}: in the knockout format the
+slowest drivers are eliminated after Q1 and Q2, so a driver who qualified 11th or lower never has a Q3 time, and most drivers
+from 16th place onwards have no Q2 time. The missingness is therefore informative (``eliminated early''). This motivates
+comparing imputation with and without missing-value indicators, and a constant ``far behind'' imputation (10~s) with median and
+KNN imputation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eda_missing.png}
+\caption{Missing values per feature (left), per season (centre) and by qualifying position (right).}\label{fig:missing}
+\end{figure}
+
+\subsection{Target distribution}
+About 14.3\% of the rows are podium finishes, so the classes are imbalanced and accuracy would be misleading (predicting
+``no podium'' everywhere gives 86\%). The podium rate per season is almost exactly $3/\text{number of starters}$ (0.125 with 24
+cars, 0.150 with 20 cars), which explains why it rises from 0.135 in the training period to 0.146 (validation) and 0.150 (test).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{eda_target.png}
+\caption{Class balance, podium rate by season and in each split.}
+\end{figure}
+
+\subsection{Numeric features and outliers}
+\texttt{grid} and \texttt{quali\_pos} are roughly uniform between 1 and 20; the qualifying gaps are strongly right-skewed (most
+below 5~s, with a tail up to 62~s); latitude, longitude and altitude take only 38 values (one per circuit); the form features are
+zero-inflated. The IQR rule flags many rows (for example 16.4\% for longitude and 12.3\% for driver form), but these are genuine
+properties of the circuits and of the distributions, so no row was removed. In the raw data, 83 pit-lane starts are coded
+\texttt{grid = 0}, which a model would read as ``better than pole position''; they are recoded to the last grid slot of the race
+plus one and flagged with a new binary feature \texttt{pitlane}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{eda_numeric_hist.png}
+\caption{Distributions of the numeric features (2006--2024).}
+\end{figure}
+
+\subsection{Features versus target (training set only)}
+Starting position is by far the most informative variable (Figure~\ref{fig:pos}): podium finishers have a median grid position
+of 3 against 13 for the other drivers, and the podium rate falls non-linearly from 0.78 on pole to 0.48 from 3rd, 0.25 from 5th
+and at most 0.05 from 8th onwards. Team podium rates differ strongly (about 0.35 for Ferrari and Red Bull, close to zero for Toro
+Rosso or Sauber), but this is largely confounded with the qualifying position. All race-level attributes (season, round, circuit
+location, altitude, country) are uncorrelated with the label ($|r|\le 0.02$): because every race has exactly three podium
+finishers, a variable that is the same for all drivers of a race cannot separate them. \texttt{grid} and \texttt{quali\_pos} are
+almost duplicates ($r=0.97$), and the two form features are correlated with each other (0.86) and with the starting position
+(Figure~\ref{fig:corr}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{eda_podium_by_position.png}
+\caption{Podium rate by starting position and by qualifying position (training set).}\label{fig:pos}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{eda_correlation.png}
+\caption{Correlation matrix of the numeric features and the label (training set).}\label{fig:corr}
+\end{figure}

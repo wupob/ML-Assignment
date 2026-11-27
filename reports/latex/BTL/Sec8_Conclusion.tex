@@ -1,0 +1,50 @@
+\section{Discussion and conclusion}
+\label{sec:conclusion}
+
+\subsection{Advantages and limitations}
+\medskip\noindent\textbf{Advantages.} The pipeline is leakage-free by construction (only pre-race features, a temporal split, all statistics
+fitted on the training data), fully configurable, and reproducible with one ``Run all''. Comparing with a strong baseline and
+reporting confidence intervals prevents over-interpreting differences of 0.01--0.02 that are within the noise.
+
+\medskip\noindent\textbf{Limitations.}
+\begin{itemize}[itemsep=1pt]
+\item Configurations and thresholds are selected on a validation set with about 180 podium finishes, so the selection itself is noisy.
+\item Teams are encoded by name: renamed teams (e.g.\ Toro Rosso $\rightarrow$ AlphaTauri $\rightarrow$ RB) appear as new, unseen
+  categories; a stable team identity or purely numeric team features would help.
+\item The dataset contains no information on weather, tyres or car upgrades, which cause much of the unpredictability of races.
+\item The models are trained as independent binary classifiers; a learning-to-rank model trained on the order within each race would
+  match the top-3 decision rule more directly.
+\end{itemize}
+
+\subsection{Conclusion}
+We built a configurable traditional pipeline and a deep-learning pipeline for predicting Formula~1 podium finishes from pre-race
+information. Starting position carries most of the information: the best model (Random Forest) ranks drivers significantly better
+than the grid position (ROC-AUC 0.935 against 0.916), but none of the models identifies the three podium finishers of a race better
+than the simple rule ``top three on the grid''. The choice of imputer barely matters, PCA hurts, removing the race-level variables
+helps, and the MLP does not outperform the traditional models on this small tabular dataset.
+
+\begin{table}[H]
+\centering\small
+\caption{Summary of the test results.}
+\begin{tabular}{lcc}
+\toprule
+Method & ROC-AUC & F1 (top-3 per race) \\
+\midrule
+Baseline: grid 1--3 & 0.916 & 0.683 \\
+Logistic Regression & 0.926 & 0.655 \\
+SVM (RBF) & 0.913 & 0.586 \\
+\textbf{Random Forest} & \textbf{0.935} & 0.673 \\
+MLP (deep learning, 5 seeds) & 0.927 & 0.669 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\medskip\noindent\textbf{Reproducibility.}
+\begin{itemize}[itemsep=1pt]
+\item GitHub repository: \url{\repourl}
+\item Colab notebook: \href{\colaburl}{\texttt{notebooks/F1\_Podium\_Prediction.ipynb}}
+      (Runtime $\rightarrow$ Run all, about 5--8 minutes on CPU)
+\item Saved features (\texttt{features/}): \texttt{X\_\{train,val,test\}.npy}, \texttt{y\_*.npy}, \texttt{feature\_names.npy},
+      \texttt{mlp\_hidden\_*.npy}
+\item Result tables: \texttt{reports/*.csv}; figures: \texttt{reports/figures/}
+\end{itemize}

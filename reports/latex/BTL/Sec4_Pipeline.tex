@@ -1,0 +1,79 @@
+\section{Pipeline design}
+\label{sec:pipeline}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=4mm and 4mm,
+  box/.style={draw,rounded corners,fill=blue!6,align=center,font=\small,minimum height=10mm,text width=23mm},
+  opt/.style={draw,rounded corners,fill=orange!10,align=center,font=\footnotesize,text width=23mm},
+  arr/.style={->,thick}]
+\node[box] (raw) {7 CSV tables};
+\node[box,right=of raw] (tab) {Join, label,\\pre-race features};
+\node[box,right=of tab] (split) {Temporal split\\06--14 / 15--17 / 18--24};
+\node[box,right=of split] (pre) {Impute $\rightarrow$ scale\\one-hot $\rightarrow$ PCA};
+\node[box,right=of pre] (model) {Model\\ + decision rule};
+\draw[arr] (raw)--(tab); \draw[arr] (tab)--(split); \draw[arr] (split)--(pre); \draw[arr] (pre)--(model);
+\node[opt,below=of tab] {gaps to fastest, form over 5 previous races, pit-lane flag};
+\node[opt,below=of split] {fit on train, select on validation, test once};
+\node[opt,below=of pre] {median / constant / KNN, $\pm$ indicators; Standard / MinMax(0,1) / MinMax($-1$,1); PCA none / 90\% / 95\%};
+\node[opt,below=of model] {LogReg, SVM, RF, MLP; threshold or top-3 per race};
+\end{tikzpicture}
+\caption{The pipeline. Every step in the orange boxes is a configuration option.}
+\end{figure}
+
+\subsection{Features}
+\begin{itemize}[itemsep=1pt]
+\item \textbf{Position}: \texttt{grid} (pit-lane starts recoded), \texttt{quali\_pos}, \texttt{pitlane}.
+\item \textbf{Qualifying pace}: \texttt{q1\_gap}, \texttt{q2\_gap}, \texttt{q3\_gap} = lap time minus the fastest time of the same
+      session and race, in seconds. Gaps are used instead of raw times because lap times depend on the circuit.
+\item \textbf{Recent form}: \texttt{drv\_form5}, \texttt{team\_form5} = podium rate in the 5 \emph{previous} races of the driver
+      or team. The series is shifted by one race (and the team series is first aggregated per race), so a row never sees its own
+      result. For the first race of a driver or team the value is set to 0.
+\item \textbf{Driver and team attributes}: \texttt{age}, \texttt{team}, \texttt{team\_nat}, \texttt{driver\_nat}.
+\item \textbf{Race-level}: \texttt{year}, \texttt{round}, \texttt{lat}, \texttt{lng}, \texttt{alt}, \texttt{country}
+      (kept as candidates and tested in the ablation).
+\end{itemize}
+
+\subsection{Configurable preprocessing}
+All preprocessing is done inside one scikit-learn \texttt{Pipeline}/\texttt{ColumnTransformer}, so every statistic (medians, KNN
+neighbours, scaler parameters, one-hot categories, PCA axes) is learned from the training split only. The options are listed in
+Table~\ref{tab:options}; a configuration is a plain Python dictionary passed to \texttt{modules/pipeline.py}.
+
+\begin{table}[H]
+\centering\small
+\caption{Configurable steps of the pipeline.}\label{tab:options}
+\begin{tabularx}{\linewidth}{lX}
+\toprule
+Step & Options \\
+\midrule
+Imputation (numeric) & median, constant (10~s gap), KNN ($k=5$); with or without missing-value indicators \\
+Scaling (numeric) & \texttt{StandardScaler}, \texttt{MinMaxScaler} with \texttt{feature\_range} $(0,1)$ or $(-1,1)$ \\
+Encoding (categorical) & most-frequent imputation + one-hot (\texttt{handle\_unknown="ignore"}) \\
+Dimensionality reduction & none, PCA keeping 90\% or 95\% of the variance \\
+Model & Logistic Regression, SVM, Random Forest~\cite{Breiman}, MLP; with their hyperparameters \\
+Decision rule & tuned threshold, top-3 per race \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+With the base configuration the preprocessor produces 99 columns: 14 scaled numeric features, 3 missing-value indicators and 82
+one-hot columns. PCA needs 41 of the 99 components for 90\% and 50 for 95\% of the variance, because most columns are sparse
+one-hot indicators. The preprocessed matrices are saved in \texttt{features/} (\texttt{X\_train.npy} $3{,}685\times99$,
+\texttt{X\_val.npy} $1{,}229\times99$, \texttt{X\_test.npy} $2{,}976\times99$, with the labels and column names).
+
+\subsection{Split and protocol}
+The data are split by time: \textbf{training} 2006--2014 (3{,}685 rows), \textbf{validation} 2015--2017 (1{,}229 rows) and
+\textbf{test} 2018--2024 (2{,}976 rows, 447 podium finishes). A random split would let the model see later seasons of the same teams
+and drivers, which is not possible in practice. Every choice (preprocessing, features, hyperparameters, threshold) is made on the
+validation set, and the test set is scored once. All models use balanced class weights.
+
+\subsection{Metrics and decision rules}
+We report ROC-AUC (quality of the ranking, threshold-free, used for model selection) and the precision, recall and F1 of the
+positive class under three decision rules: the model's default threshold, the threshold that maximises F1 on the validation set,
+and \textbf{top-3 per race}, which predicts a podium for the three drivers with the highest score in each race. Since every race
+has exactly three podium finishers, the last rule needs no threshold; the baseline ``grid 1--3'' is exactly this rule with the
+grid position as the score.
+
+To test whether a model beats the baseline we compute 95\% \textbf{cluster-bootstrap} confidence intervals~\cite{Efron} of the
+difference in F1 and in ROC-AUC on the test set, resampling whole races (1{,}000 resamples), because the drivers of one race are not
+independent.
