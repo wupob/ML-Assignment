@@ -15,7 +15,7 @@ Course assignment for **Machine Learning** - Task 1 (tabular data).
 | Full name | Student ID | Email | Share of tasks | Participation |
 |---|---|---|---|---|
 | Lê Minh Đức (team leader) | 2452273 | duc.lewubip666@hcmut.edu.vn | 50% | 100% |
-| Trịnh Minh Huy | 1952730 | | 50% | 100% |
+| Trịnh Minh Huy | 1952730 | huy.trinh2001@hcmut.edu.vn | 50% | 100% |
 
 ## Objectives
 
